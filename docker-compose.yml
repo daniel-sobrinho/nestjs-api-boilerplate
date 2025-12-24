@@ -1,0 +1,35 @@
+services:
+  database:
+    image: mysql:8.0
+    container_name: cv-weboffice-database
+    ports:
+      - "3306:3306"
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    environment:
+      MYSQL_DATABASE: cv-weboffice
+      MYSQL_USER: docker
+      MYSQL_PASSWORD: docker
+      MYSQL_ROOT_PASSWORD: docker
+
+  app:
+    build: .
+    container_name: cv-weboffice-api
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    volumes:
+      - ./:/usr/src/cv-weboffice-api
+    links:
+      - database
+    depends_on:
+      - database
+    command: sh -c "/wait; npm ci; npx prisma migrate deploy; npm run start:dev"
+    env_file:
+      - .env
+    environment:
+      - WAIT_HOSTS=database:3306
+      - WAIT_TIMEOUT=300
+      - WAIT_SLEEP_INTERVAL=5
+      - WAIT_HOST_CONNECT_TIMEOUT=300

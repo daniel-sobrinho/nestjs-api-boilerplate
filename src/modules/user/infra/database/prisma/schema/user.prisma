@@ -1,0 +1,12 @@
+model User {
+  uuid       String   @id @default(uuid())
+  name       String
+  email      String   @unique
+  password   String
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  @@index([email])
+  @@map("users")
+}
